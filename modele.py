@@ -3,17 +3,16 @@ from data_split import krawedzie
 import torch
 import torch.nn as nn
 from copy import deepcopy
-from pipeline import X_pelne
 from data_split import zaslon_pary
 from sklearn.ensemble import HistGradientBoostingClassifier
 
-def model_A(p, y_trening, ziarno):      # najczestsza klasa w zbiorze treningowym
+def model_A(p, y_trening, ziarno, X_pelne):      # najczestsza klasa w zbiorze treningowym
     odsetek_dodatnich = y_trening.mean()
     walidacja = np.full(len(p["walidacja"]), odsetek_dodatnich)
     test = np.full(len(p["test"]), odsetek_dodatnich)
     return {"walidacja": walidacja, "test": test}
 
-def model_B(p, y_trening, ziarno):      # para klubow
+def model_B(p, y_trening, ziarno, X_pelne):      # para klubow
     tabela = krawedzie.loc[p["trening"], ["klub_nadawcy", "klub_adresata", "typ_pary", "strona_nadawcy", "strona_adresata", "komorka"]].copy()
     tabela["y_trening"] = y_trening
     suma = tabela.groupby(["klub_nadawcy", "klub_adresata"])["y_trening"].sum()
@@ -37,7 +36,7 @@ def model_B(p, y_trening, ziarno):      # para klubow
 
     return wynik
 
-def model_C(p, y_trening, ziarno_modelu):        # MLP na cechach wezlow, ziarno dojdzie w etap 3 zrobimy petle in range(5) jako numer fałdy
+def model_C(p, y_trening, ziarno_modelu, X_pelne):        # MLP na cechach wezlow, ziarno dojdzie w etap 3 zrobimy petle in range(5) jako numer fałdy
     y_walidacja = (krawedzie.loc[p["walidacja"], "etykieta"] == "+").to_numpy().astype(int)   # musimy miec do uczenia modelu
     
     wejscia = {}
@@ -106,7 +105,7 @@ def model_C(p, y_trening, ziarno_modelu):        # MLP na cechach wezlow, ziarno
     return {"walidacja": walidacja, "test": test}
 
 
-def model_D(p, y_trening, ziarno):
+def model_D(p, y_trening, ziarno, X_pelne):
     widoczne = zaslon_pary(krawedzie, p)
     nadawca = widoczne["nadawca"].to_numpy()
     odbiorca = widoczne["odbiorca"].to_numpy()
