@@ -6,13 +6,13 @@ from copy import deepcopy
 from data_split import zaslon_pary
 from sklearn.ensemble import HistGradientBoostingClassifier
 
-def model_A(p, y_trening, ziarno, X_pelne):      # najczestsza klasa w zbiorze treningowym
+def model_A(p, y_trening, ziarno, X):      # najczestsza klasa w zbiorze treningowym
     odsetek_dodatnich = y_trening.mean()
     walidacja = np.full(len(p["walidacja"]), odsetek_dodatnich)
     test = np.full(len(p["test"]), odsetek_dodatnich)
     return {"walidacja": walidacja, "test": test}
 
-def model_B(p, y_trening, ziarno, X_pelne):      # para klubow
+def model_B(p, y_trening, ziarno, X):      # para klubow
     tabela = krawedzie.loc[p["trening"], ["klub_nadawcy", "klub_adresata", "typ_pary", "strona_nadawcy", "strona_adresata", "komorka"]].copy()
     tabela["y_trening"] = y_trening
     suma = tabela.groupby(["klub_nadawcy", "klub_adresata"])["y_trening"].sum()
@@ -36,14 +36,14 @@ def model_B(p, y_trening, ziarno, X_pelne):      # para klubow
 
     return wynik
 
-def model_C(p, y_trening, ziarno_modelu, X_pelne):        # MLP na cechach wezlow, ziarno dojdzie w etap 3 zrobimy petle in range(5) jako numer fałdy
+def model_C(p, y_trening, ziarno_modelu, X):        # MLP na cechach wezlow, ziarno dojdzie w etap 3 zrobimy petle in range(5) jako numer fałdy
     y_walidacja = (krawedzie.loc[p["walidacja"], "etykieta"] == "+").to_numpy().astype(int)   # musimy miec do uczenia modelu
     
     wejscia = {}
     for podzial in ["trening", "walidacja", "test"]:
         nadawca = krawedzie.loc[p[podzial], "nadawca"].to_numpy()
         adresat = krawedzie.loc[p[podzial], "odbiorca"].to_numpy()
-        wejscia[podzial] = np.hstack([X_pelne[nadawca], X_pelne[adresat]])
+        wejscia[podzial] = np.hstack([X[nadawca], X[adresat]])
 
     wejscia["trening"] = torch.as_tensor(wejscia["trening"], dtype=torch.float32)
     wejscia["walidacja"] = torch.as_tensor(wejscia["walidacja"], dtype=torch.float32)
@@ -105,14 +105,14 @@ def model_C(p, y_trening, ziarno_modelu, X_pelne):        # MLP na cechach wezlo
     return {"walidacja": walidacja, "test": test}
 
 
-def model_D(p, y_trening, ziarno, X_pelne):
+def model_D(p, y_trening, ziarno, X):
     widoczne = zaslon_pary(krawedzie, p)
     nadawca = widoczne["nadawca"].to_numpy()
     odbiorca = widoczne["odbiorca"].to_numpy()
     poz = widoczne["p"].to_numpy()
     neg = widoczne["n"].to_numpy()
 
-    liczba_poslow = len(X_pelne)
+    liczba_poslow = len(X)
     P = np.zeros((liczba_poslow, liczba_poslow))
     N = np.zeros((liczba_poslow, liczba_poslow))
     A = np.zeros((liczba_poslow, liczba_poslow))
