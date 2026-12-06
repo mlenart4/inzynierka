@@ -44,14 +44,11 @@ class GNN(nn.Module):
 
 
 
-
-# def model_GNN(p, y_trening, ziarno, X):
-
-
-#     return {"walidacja": walidacja, "test": test}
+def model_GNN(p, y_trening, ziarno, X):
+    return trenuj(p, y_trening, ziarno, X, n_warstwy=2, dropout=0.5)
 
 
-def test_poprawnosci(X, tasowanie = False, ziarno = 42):
+def test_poprawnosci(X, tasowanie = False, ziarno = 0):
     p = podzialy_walidacyjne[(21, 0)]
     rand = np.random.RandomState(seed=ziarno)
     idx = rand.choice(p["trening"], size=50, replace=False) # false zeby sie nie powtarzaly
@@ -174,4 +171,4 @@ def trenuj(p, y_trening, ziarno, X, n_warstwy=2, dropout=0.5):
         oceny_w = torch.sigmoid(model(graf_ocena, nadawca_w, odbiorca_w)).numpy()
         oceny_t = torch.sigmoid(model(graf_ocena, nadawca_t, odbiorca_t)).numpy()
 
-    return {"walidacja": oceny_w, "test": oceny_t, "straty": straty, "epoki": epoka + 1}
+    return {"walidacja": oceny_w, "test": oceny_t, "straty": straty, "epoki": epoka + 1, "strata_walidacja": najlepsza_strata}

@@ -1,4 +1,4 @@
-fold,n_warstw,dropout,wersja,epoki,auc_walidacja
+falda,n_warstw,dropout,wersja,epoki,auc_walidacja
 0,1,0.2,z_klubem,354,0.9773892773892774
 0,1,0.2,bez_klubu,1000,0.9778554778554778
 0,1,0.5,z_klubem,393,0.9783216783216783
