@@ -69,7 +69,7 @@ def test_poprawnosci(X, tasowanie = False, ziarno = 0):
         etykiety_tasowane = etykiety.clone()
 
         # czy tasowanie dziala
-        print((etykiety_prawdziwe != etykiety_tasowane).sum())  
+        print(("ilosc etykiet rozniacych sie od startowych", (etykiety_prawdziwe != etykiety_tasowane).sum()))  
 
     model = GNN(graf.edge_types, X.shape[1], dropout=0.0)
     opt = torch.optim.Adam(model.parameters(), lr=0.01)
@@ -90,8 +90,8 @@ def test_poprawnosci(X, tasowanie = False, ziarno = 0):
         if trafnosc == 1.0 and stoprocent == None:
                 stoprocent = epoka
 
-        if epoka < 5:
-            print(epoka, round(strata.item(), 4), trafnosc)
+        # if epoka < 5:
+        #     print(epoka, round(strata.item(), 4), trafnosc)
 
     # print("strata: ",strata.item())
     # print("Stoprocent:", stoprocent)
